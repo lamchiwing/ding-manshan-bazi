@@ -481,7 +481,6 @@ export function App() {
             onNavigateOnlineServices={() => handleNavigate('online-services')}
           />
         )}
-        
                 {/* 4. Solo Service Page View (Full Page with A-E breakdowns, direct booking & payment) */}
         {currentView === 'service-solo' && selectedService && (
           <ServiceSoloPage
@@ -498,28 +497,6 @@ export function App() {
             onOpenTwelveMonthsReport={isPreviewDomain ? () => setIsTwelveMonthsModalOpen(true) : undefined}
             onOpenTwelveMonthsDecisionsReport={isPreviewDomain ? () => setIsTwelveMonthsDecisionsModalOpen(true) : undefined}
             baziData={baziData}
-          />
-        )}
-
-        {/* 4.5 Articles Hub Page View (六大分類文章、社群媒體、無彈窗內嵌訂閱表單) */}
-        {currentView === 'articles-hub' && (
-          <ArticlesHubPage
-            onNavigateHome={() => handleNavigate('home')}
-            onSelectServiceById={handleSelectServiceById}
-          />
-        )}
-
-        {/* 5. Privacy Policy Page View */}
-        {currentView === 'privacy-policy' && (
-          <LegalPage
-            type="privacy"
-            onNavigateHome={() => handleNavigate('home')}
-            onNavigateBooking={() => handleNavigate('booking-services')}
-            onSwitchLegalTab={(tab) => {
-              if (tab === 'privacy') handleNavigate('privacy-policy');
-              else if (tab === 'terms') handleNavigate('terms-of-service');
-              else if (tab === 'contact') handleNavigate('contact-us');
-            }}
           />
         )}
 
