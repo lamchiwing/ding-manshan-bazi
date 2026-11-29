@@ -114,11 +114,10 @@ export function App() {
         pathname.includes('articles') ||
         pathname.includes('magazine')
       ) {
-        setCurrentView('articles-hub');
-      }  
-      } else if (pageParam === 'booking' || pageParam === 'booking-services' || pathname.includes('booking')) {
-        setCurrentView('booking-services');
-      }
+                  setCurrentView('articles-hub');
+        } else if (pageParam === 'booking' || pageParam === 'booking-services' || pathname.includes('booking')) {
+          setCurrentView('booking-services');
+        }
     } catch (e) {
       console.error('Error parsing URL routing params', e);
     }
