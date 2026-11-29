@@ -2,8 +2,8 @@ import React from 'react';
 
 interface HeaderProps {
   onOpenMyReports?: () => void;
-  currentView: 'home' | 'online-services' | 'booking-services' | 'service-solo';
-  onNavigate: (view: 'home' | 'online-services' | 'booking-services') => void;
+  currentView: 'home' | 'online-services' | 'booking-services' | 'service-solo' | 'articles-hub' | 'privacy-policy' | 'terms-of-service' | 'contact-us';
+  onNavigate: (view: 'home' | 'online-services' | 'booking-services' | 'articles-hub') => void;
   onScrollToSection?: (sectionId: string) => void;
 }
 
@@ -90,11 +90,14 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* 6. 命理誌 */}
           <button
-            onClick={() => handleScroll('magazine')}
-            className="hover:text-[#F4EFEA] transition-colors py-1 cursor-pointer"
+            onClick={() => onNavigate('articles-hub')}
+            className={`hover:text-[#F4EFEA] transition-colors py-1 cursor-pointer ${
+              currentView === 'articles-hub' ? 'font-bold border-b-2 border-[#D97706]' : ''
+            }`}
           >
             命理誌
           </button>
+        
 
           {/* 7. 我的命書 (專屬歷史庫) */}
           <button

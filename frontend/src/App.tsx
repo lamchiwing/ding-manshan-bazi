@@ -7,6 +7,7 @@ import { ServicesSidebar } from './components/ServicesSidebar';
 import { OnlineServicesIndexPage } from './components/OnlineServicesIndexPage';
 import { BookingServicesIndexPage } from './components/BookingServicesIndexPage';
 import { ServiceSoloPage } from './components/ServiceSoloPage';
+import { ArticlesHubPage } from './components/ArticlesHubPage';
 import { LibrarySection } from './components/LibrarySection';
 import { LegalPage } from './components/LegalPages';
 import { Footer } from './components/Footer';
@@ -21,6 +22,7 @@ import { calculateLocalBazi } from './utils/baziLocalEngine';
 import { ServiceItem, SIDEBAR_PRICE_LIST } from './data/services';
 
 type ViewMode =
+  | 'articles-hub'
   | 'home'
   | 'online-services'
   | 'booking-services'
@@ -104,6 +106,16 @@ export function App() {
         setCurrentView('contact-us');
       } else if (pageParam === 'online' || pageParam === 'online-services' || pathname.includes('online')) {
         setCurrentView('online-services');
+      } else if (
+        pageParam === 'articles' ||
+        pageParam === 'magazine' ||
+        pageParam === 'journal' ||
+        pageParam === 'articles-hub' ||
+        pathname.includes('articles') ||
+        pathname.includes('magazine')
+      ) {
+        setCurrentView('articles-hub');
+      }  
       } else if (pageParam === 'booking' || pageParam === 'booking-services' || pathname.includes('booking')) {
         setCurrentView('booking-services');
       }
@@ -470,8 +482,8 @@ export function App() {
             onNavigateOnlineServices={() => handleNavigate('online-services')}
           />
         )}
-
-        {/* 4. Solo Service Page View (Full Page with A-E breakdowns, direct booking & payment) */}
+        
+                {/* 4. Solo Service Page View (Full Page with A-E breakdowns, direct booking & payment) */}
         {currentView === 'service-solo' && selectedService && (
           <ServiceSoloPage
             service={selectedService}
@@ -481,12 +493,42 @@ export function App() {
             }}
             onNavigateHome={() => handleNavigate('home')}
             onOpenFiveElementsReport={isPreviewDomain ? () => setIsFiveElementsModalOpen(true) : undefined}
-                    onOpenLoveNavigationReport={isPreviewDomain ? () => setIsLoveNavigationModalOpen(true) : undefined}
-                    onOpenCareerNavigationReport={isPreviewDomain ? () => setIsCareerNavigationModalOpen(true) : undefined}
-                    onOpenStartupReport={isPreviewDomain ? () => setIsStartupModalOpen(true) : undefined}
-                    onOpenTwelveMonthsReport={isPreviewDomain ? () => setIsTwelveMonthsModalOpen(true) : undefined}
-                    onOpenTwelveMonthsDecisionsReport={isPreviewDomain ? () => setIsTwelveMonthsDecisionsModalOpen(true) : undefined}
+            onOpenLoveNavigationReport={isPreviewDomain ? () => setIsLoveNavigationModalOpen(true) : undefined}
+            onOpenCareerNavigationReport={isPreviewDomain ? () => setIsCareerNavigationModalOpen(true) : undefined}
+            onOpenStartupReport={isPreviewDomain ? () => setIsStartupModalOpen(true) : undefined}
+            onOpenTwelveMonthsReport={isPreviewDomain ? () => setIsTwelveMonthsModalOpen(true) : undefined}
+            onOpenTwelveMonthsDecisionsReport={isPreviewDomain ? () => setIsTwelveMonthsDecisionsModalOpen(true) : undefined}
             baziData={baziData}
+          />
+        )}
+
+        {/* 4.5 Articles Hub Page View (六大分類文章、社群媒體、無彈窗內嵌訂閱表單) */}
+        {currentView === 'articles-hub' && (
+          <ArticlesHubPage
+            onNavigateHome={() => handleNavigate('home')}
+            onSelectServiceById={handleSelectServiceById}
+          />
+        )}
+
+        {/* 5. Privacy Policy Page View */}
+        {currentView === 'privacy-policy' && (
+          <LegalPage
+            type="privacy"
+            onNavigateHome={() => handleNavigate('home')}
+            onNavigateBooking={() => handleNavigate('booking-services')}
+            onSwitchLegalTab={(tab) => {
+              if (tab === 'privacy') handleNavigate('privacy-policy');
+              else if (tab === 'terms') handleNavigate('terms-of-service');
+              else if (tab === 'contact') handleNavigate('contact-us');
+            }}
+          />
+        )}
+
+        {/* 4.5 Articles Hub Page View (六大分類文章、社群媒體、無彈窗內嵌訂閱表單) */}
+        {currentView === 'articles-hub' && (
+          <ArticlesHubPage
+            onNavigateHome={() => handleNavigate('home')}
+            onSelectServiceById={handleSelectServiceById}
           />
         )}
 
