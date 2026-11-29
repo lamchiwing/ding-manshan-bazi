@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { ARTICLES_DATA, ArticleItem, ArticleCategory } from '../data/articles';
+import { ARTICLES_DATA, ArticleItem } from '../data/articles';
+
+export type ArticleCategory = '八字' | '風水' | '面相' | '五行' | '擇日' | '流月' | '流年';
 import { 
   BookOpen, 
   ArrowLeft, 
