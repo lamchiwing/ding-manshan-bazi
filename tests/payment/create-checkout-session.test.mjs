@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const funcPath = process.env.FUNC_PATH || path.join(root, 'functions/api/v1/payment/create-checkout-session.js');
+// Cloudflare 專案的 Root directory 是 frontend，實際部署的是 frontend/functions（不是根目錄的 functions/）。
+const DEPLOYED = path.join(root, 'frontend/functions/api/v1/payment/create-checkout-session.js');
+const ROOT_COPY = path.join(root, 'functions/api/v1/payment/create-checkout-session.js');
+const funcPath = process.env.FUNC_PATH || DEPLOYED;
 const src = readFileSync(funcPath, 'utf8');
 const mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 const { BOOKING_SERVICES, SIDEBAR_PRICE_LIST } = await import(path.join(root, 'frontend/src/data/services.ts'));
@@ -132,4 +135,9 @@ test('services.ts：開放購買的服務都能在伺服器結帳；即將登場
     const r = await call({ service_id: s.id });
     if (s.isComingSoon) assert.equal(r.status, 400, `${s.id} 應被擋`); else assert.equal(r.status, 200, `${s.id} 應可結帳`);
   }
+});
+
+// ---- 兩份函式不可分歧（曾因改錯位置，修正沒有上線）----
+test('frontend/functions 與 functions 兩份結帳函式內容完全一致', () => {
+  assert.equal(readFileSync(DEPLOYED, 'utf8'), readFileSync(ROOT_COPY, 'utf8'));
 });
