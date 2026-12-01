@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ARTICLES_DATA, ArticleItem } from '../data/articles';
 import {
   ArrowLeft,
+  BookOpen,
   ExternalLink,
   Clock,
   CheckCircle,
@@ -114,7 +115,7 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
         {/* SECTION 2: 左右並排 — 左側 Social Links ｜ 右側 訂閱欄 (絕非 Pop-up) */}
         {/* ========================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* 左側：Social Links (Patreon, YouTube, Threads) */}
+          {/* 左側：Social Links (Patreon, YouTube, Threads) + 預留運程書 */}
           <div className="lg:col-span-5 rounded-2xl bg-[#16191D] border border-[#1E3A5F]/50 p-6 flex flex-col justify-between space-y-4 shadow-xl">
             <div className="flex items-center space-x-2 border-b border-[#1E3A5F]/40 pb-3">
               <Share2 className="w-4 h-4 text-[#D97706]" />
@@ -135,14 +136,9 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-[#D97706]/15 border border-[#D97706]/40 flex items-center justify-center text-[#D97706]">
                     <GraduationCap className="w-5 h-5" />
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors">
-                      Patreon 課程
-                    </h3>
-                    <div className="text-[11px] text-[#D97706] font-mono truncate">
-                      patreon.com/c/tingmanshan
-                    </div>
-                  </div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors">
+                    Patreon 課程
+                  </h3>
                 </div>
                 <ExternalLink className="w-4 h-4 shrink-0 text-[#A4B3C6] group-hover:text-[#D97706] transition-colors" />
               </a>
@@ -158,14 +154,9 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 flex items-center justify-center text-[#EF4444]">
                     <Youtube className="w-5 h-5" />
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-serif font-bold text-[#F4EFEA] group-hover:text-[#EF4444] transition-colors">
-                      YouTube
-                    </h3>
-                    <div className="text-[11px] text-[#EF4444] font-mono truncate">
-                      youtube.com/@tingmanshan
-                    </div>
-                  </div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4EFEA] group-hover:text-[#EF4444] transition-colors">
+                    YouTube
+                  </h3>
                 </div>
                 <ExternalLink className="w-4 h-4 shrink-0 text-[#A4B3C6] group-hover:text-[#EF4444] transition-colors" />
               </a>
@@ -181,17 +172,27 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
                     <span className="font-mono font-bold text-sm">@</span>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors">
-                      Threads
-                    </h3>
-                    <div className="text-[11px] text-[#A4B3C6] font-mono truncate">
-                      threads.com/@ting.manshan
-                    </div>
-                  </div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors">
+                    Threads
+                  </h3>
                 </div>
                 <ExternalLink className="w-4 h-4 shrink-0 text-[#A4B3C6] group-hover:text-[#D97706] transition-colors" />
               </a>
+
+              {/* 4. 預留位置：丁蔓山 運程書 */}
+              <div className="bg-[#14171A] border border-dashed border-[#D97706]/40 rounded-xl p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-[#D97706]/10 border border-[#D97706]/30 flex items-center justify-center text-[#D97706]">
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4EFEA]">
+                    運程書
+                  </h3>
+                </div>
+                <span className="px-2.5 py-1 rounded text-[11px] font-mono bg-[#D97706]/15 text-[#D97706] border border-[#D97706]/30 shrink-0">
+                  即將推出
+                </span>
+              </div>
             </div>
           </div>
 
@@ -228,7 +229,7 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-mono text-[#A4B3C6] mb-1.5">
-                        您的稱呼 / 姓名 (選填)
+                        姓名
                       </label>
                       <input
                         type="text"
@@ -256,7 +257,7 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   {/* Topics Selection */}
                   <div className="space-y-2 pt-1">
                     <label className="block text-xs font-mono text-[#A4B3C6]">
-                      想接收的專欄內容 (預設全選，可自由調整)：
+                      接收的專欄內容 (預設全選)：
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {TOPIC_OPTIONS.map((t) => {
@@ -461,4 +462,4 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
       )}
     </div>
   );
-};
+}
