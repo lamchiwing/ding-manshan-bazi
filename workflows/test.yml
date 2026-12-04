@@ -1,0 +1,37 @@
+name: tests
+# 對 main 或 staging 提出 Pull Request、或推送到 staging 時自動執行。
+# Pull Request 頁面會顯示綠色勾（全部通過）或紅色叉（點進去看哪一項失敗）。
+# 之後在 GitHub 設定 → Branches 替 main 加上保護並勾選 tests，測試不過就無法合併到正式站。
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [staging]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 排盤黃金測試（Python）
+        working-directory: backend
+        run: python -m unittest app.tests.test_golden -v
+      - name: 前端單元測試（排盤、測試站模式等）
+        working-directory: frontend
+        run: |
+          for f in src/utils/__tests__/*.test.ts; do
+            node --experimental-strip-types --test "$f"
+          done
+      - name: 結帳價錢與文章檢查
+        run: |
+          for f in tests/*/*.test.mjs; do
+            node --experimental-strip-types --test "$f"
+          done
+      - name: 前端建置
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
