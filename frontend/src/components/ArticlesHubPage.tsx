@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { ARTICLES_DATA, ArticleItem } from '../data/articles';
+import { ArticleBodyRenderer } from './ArticleBodyRenderer';
 import {
   ArrowLeft,
   BookOpen,
   ExternalLink,
   Clock,
   CheckCircle,
-  X,
   Youtube,
   GraduationCap,
   Share2,
@@ -79,6 +79,118 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
     selectedFilter === '全部'
       ? ARTICLES_DATA
       : ARTICLES_DATA.filter(a => matchesCategory(a.category, selectedFilter));
+
+  const handleOpenArticle = (article: ArticleItem) => {
+    setReadingArticle(article);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (readingArticle) {
+    return (
+      <div className="w-full min-h-screen bg-[#121315] text-[#F4EFEA] font-sans pb-24">
+        <div className="border-b border-[#1E3A5F]/40 bg-[#16181A]/95 sticky top-16 z-30 backdrop-blur">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 h-12 flex items-center justify-between text-xs">
+            <button
+              onClick={() => setReadingArticle(null)}
+              className="flex items-center space-x-1.5 text-[#D97706] hover:text-[#F4EFEA] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>返回文章列表</span>
+            </button>
+            <div className="text-[#A4B3C6] font-serif">
+              <button onClick={onNavigateHome} className="hover:text-[#F4EFEA] cursor-pointer">首頁</button>
+              <span className="mx-1">/</span>
+              <button onClick={() => setReadingArticle(null)} className="hover:text-[#F4EFEA] cursor-pointer">命理誌</button>
+              <span className="mx-1">/</span>
+              <span className="text-[#F4EFEA]">{readingArticle.category}</span>
+            </div>
+          </div>
+        </div>
+
+        <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 space-y-6">
+          <div className="space-y-3 border-b border-[#1E3A5F]/40 pb-6">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#D97706]/15 border border-[#D97706]/40 text-[#D97706] text-xs font-serif font-bold">
+              {readingArticle.category} · 命理誌
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#F4EFEA] leading-snug">
+              {readingArticle.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#A4B3C6] font-mono">
+              <span>作者：{readingArticle.author}</span>
+              <span>•</span>
+              <span>發布：{readingArticle.publishedDate}</span>
+              <span>•</span>
+              <span>{readingArticle.readTime}</span>
+            </div>
+          </div>
+
+          <p className="font-medium text-xs sm:text-sm text-[#F4EFEA] bg-[#181B1F] p-4 rounded-xl border-l-4 border-[#D97706] font-serif leading-relaxed">
+            {readingArticle.summary}
+          </p>
+
+          {readingArticle.image && (
+            <figure className="rounded-xl overflow-hidden border border-[#1E3A5F]/40">
+              <img
+                src={readingArticle.image.startsWith('http') || readingArticle.image.startsWith('/') ? readingArticle.image : `/images/articles/${readingArticle.image}`}
+                alt={readingArticle.imageAlt || readingArticle.title}
+                className="w-full h-auto object-cover"
+              />
+            </figure>
+          )}
+
+          <div className="py-2">
+            <ArticleBodyRenderer
+              blocks={readingArticle.blocks}
+              contentParagraphs={readingArticle.contentParagraphs}
+            />
+          </div>
+
+          <div className="pt-2 border-t border-[#1E3A5F]/40 flex flex-wrap items-center justify-between gap-3">
+            <a
+              href={`/articles/${readingArticle.id}`}
+              className="inline-flex items-center space-x-1.5 text-xs font-mono text-[#D97706] hover:underline"
+            >
+              <span>獨立文章網址 (/articles/{readingArticle.id})</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setReadingArticle(null)}
+              className="text-xs text-[#A4B3C6] hover:text-[#F4EFEA] underline cursor-pointer"
+            >
+              ← 返回文章列表
+            </button>
+          </div>
+
+          {readingArticle.conversionProduct && (
+            <div className="p-5 rounded-xl bg-gradient-to-r from-[#1E232A] to-[#16191D] border border-[#D97706]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-0.5 text-center sm:text-left">
+                <span className="text-[10px] font-mono text-[#D97706]">{readingArticle.conversionProduct.badge}</span>
+                <div className="text-sm font-serif font-bold text-[#F4EFEA]">
+                  {readingArticle.conversionProduct.title}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const sid = readingArticle.conversionProduct.serviceId;
+                  setReadingArticle(null);
+                  if (onSelectServiceById) {
+                    onSelectServiceById(sid);
+                  } else {
+                    onNavigateHome();
+                  }
+                }}
+                className="px-5 py-2.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-[#121315] font-serif font-bold text-xs shrink-0 transition-colors shadow cursor-pointer"
+              >
+                {readingArticle.conversionProduct.ctaText} ({readingArticle.conversionProduct.price})
+              </button>
+            </div>
+          )}
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-h-screen bg-[#121315] text-[#F4EFEA] font-sans pb-24">
@@ -349,7 +461,7 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
               {filteredArticles.map((article) => (
                 <div
                   key={article.id}
-                  onClick={() => setReadingArticle(article)}
+                  onClick={() => handleOpenArticle(article)}
                   className="group bg-[#181A1D] hover:bg-[#1E2227] border border-[#1E3A5F]/50 hover:border-[#D97706]/70 rounded-xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer"
                 >
                   <div className="space-y-3">
@@ -387,79 +499,6 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
           )}
         </div>
       </div>
-
-      {/* ========================================================= */}
-      {/* Full Article Reading Modal */}
-      {/* ========================================================= */}
-      {readingArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#181A1E] border border-[#1E3A5F] w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-[#1E3A5F]/40 pb-3">
-              <span className="px-3 py-1 rounded-full bg-[#D97706]/15 border border-[#D97706]/40 text-[#D97706] text-xs font-serif font-bold">
-                {readingArticle.category} · 命理誌
-              </span>
-              <button
-                onClick={() => setReadingArticle(null)}
-                className="p-1 rounded-lg text-[#A4B3C6] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#F4EFEA] leading-snug">
-                {readingArticle.title}
-              </h2>
-              <div className="flex items-center space-x-3 text-xs text-[#A4B3C6] font-mono pt-1">
-                <span>作者：{readingArticle.author}</span>
-                <span>•</span>
-                <span>發布：{readingArticle.publishedDate}</span>
-                <span>•</span>
-                <span>{readingArticle.readTime}</span>
-              </div>
-            </div>
-
-            <div className="text-xs sm:text-[13px] text-[#CBD5E1] font-serif leading-[1.8] space-y-4 border-t border-b border-[#1E3A5F]/30 py-4">
-              <p className="font-medium text-[#F4EFEA] bg-[#121417] p-4 rounded-xl border border-[#1E3A5F]/40 italic">
-                {readingArticle.summary}
-              </p>
-              {readingArticle.contentParagraphs &&
-                readingArticle.contentParagraphs.map((p, idx) => (
-                  <p key={idx} className="text-justify">
-                    {p}
-                  </p>
-                ))}
-            </div>
-
-            {/* Related Conversion CTA */}
-            {readingArticle.conversionProduct && (
-              <div className="p-4 rounded-xl bg-gradient-to-r from-[#1E232A] to-[#16191D] border border-[#D97706]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="space-y-0.5 text-center sm:text-left">
-                  <span className="text-[10px] font-mono text-[#D97706]">相關服務推薦</span>
-                  <div className="text-xs font-serif font-bold text-[#F4EFEA]">
-                    {readingArticle.conversionProduct.title}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const sid = readingArticle.conversionProduct.serviceId;
-                    setReadingArticle(null);
-                    if (onSelectServiceById) {
-                      onSelectServiceById(sid);
-                    } else {
-                      onNavigateHome();
-                    }
-                  }}
-                  className="px-4 py-2 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-[#121315] font-serif font-bold text-xs shrink-0 transition-colors shadow cursor-pointer"
-                >
-                  {readingArticle.conversionProduct.ctaText} ({readingArticle.conversionProduct.price})
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
