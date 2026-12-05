@@ -164,6 +164,9 @@ export function parseBodyBlocks(body: string): {
     if (lines.length === 1 && /^##\s+/.test(lines[0])) {
       flushFaqGroup();
       const text = lines[0].replace(/^##\s+/, '').trim();
+      if (/^(?:\d+\.\s*)?(?:主文|GEO|SEO|SEO\s*Title|SEO\s*網站配置)$/i.test(text)) {
+        syntaxErrors.push(`第 ${n} 段含內部編輯標記「${text}」，請勿在公開文章內文保留`);
+      }
       blocks.push({ type: 'h2', text });
       paragraphs.push(text);
       return;

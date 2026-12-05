@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ARTICLES_DATA, ArticleItem, getArticleCategories } from '../data/articles';
 import { ArticleBodyRenderer } from './ArticleBodyRenderer';
-import { BookOpen, Clock, ArrowRight, X, Sparkles, ChevronRight, ExternalLink } from 'lucide-react';
+import { BookOpen, Clock, ArrowRight, Sparkles, ChevronRight, ExternalLink } from 'lucide-react';
 
 interface LibrarySectionProps {
   onSelectArticle?: (article: ArticleItem) => void;
@@ -25,6 +25,8 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
   const handleRead = (art: ArticleItem) => {
     setActiveArticle(art);
     if (onSelectArticle) onSelectArticle(art);
+    const el = document.getElementById('magazine');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -64,6 +66,100 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
           </div>
         </div>
 
+        {/* Inline Article Reader (無 Pop-up，直接於區塊內展開全文) */}
+        {activeArticle ? (
+          <div className="bg-[#1A1D20] border border-[#1E3A5F] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1E3A5F]/50">
+              <button
+                type="button"
+                onClick={() => setActiveArticle(null)}
+                className="px-3.5 py-1.5 rounded-lg bg-[#2A3B4C]/50 hover:bg-[#1E3A5F] text-xs font-serif text-[#F4EFEA] border border-[#1E3A5F]/50 transition-colors cursor-pointer"
+              >
+                ← 返回文章列表
+              </button>
+              <div className="flex items-center space-x-2 text-xs font-mono text-[#D97706]">
+                <span className="px-2 py-0.5 rounded bg-[#D97706]/10 border border-[#D97706]/30">
+                  {activeArticle.category}
+                </span>
+                <span>{activeArticle.publishedDate} · 文 / {activeArticle.author}</span>
+              </div>
+            </div>
+
+            <h3 className="text-xl md:text-2xl font-serif font-bold text-[#F4EFEA] leading-snug">
+              {activeArticle.title}
+            </h3>
+
+            <div className="p-3.5 rounded-xl bg-[#20252B] border-l-4 border-[#D97706] text-xs text-[#A4B3C6] leading-relaxed font-serif">
+              {activeArticle.summary}
+            </div>
+
+            {activeArticle.image && (
+              <figure className="rounded-xl overflow-hidden border border-[#1E3A5F]/40">
+                <img
+                  src={activeArticle.image.startsWith('http') || activeArticle.image.startsWith('/') ? activeArticle.image : `/images/articles/${activeArticle.image}`}
+                  alt={activeArticle.imageAlt || activeArticle.title}
+                  className="w-full h-auto object-cover"
+                />
+              </figure>
+            )}
+
+            <div className="border-t border-b border-[#1E3A5F]/30 py-4">
+              <ArticleBodyRenderer
+                blocks={activeArticle.blocks}
+                contentParagraphs={activeArticle.contentParagraphs}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+              <a
+                href={`/articles/${activeArticle.id}`}
+                className="inline-flex items-center space-x-1 text-[#D97706] hover:underline"
+              >
+                <span>開啟獨立文章頁面 (/articles/{activeArticle.id})</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setActiveArticle(null)}
+                className="text-[#A4B3C6] hover:text-[#F4EFEA] underline cursor-pointer"
+              >
+                ← 返回文章列表
+              </button>
+            </div>
+
+            {/* Dedicated In-Article Conversion Banner */}
+            <div className="p-5 rounded-xl bg-gradient-to-r from-[#20252B] to-[#1A1D20] border border-[#D97706]/60 shadow-lg">
+              <div className="flex items-center space-x-2 text-[#D97706] text-xs font-serif font-bold mb-2">
+                <Sparkles className="w-4 h-4" />
+                <span>探尋更深層的人生藍圖與專屬解析：</span>
+              </div>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-serif font-bold text-[#F4EFEA] text-base">
+                    {activeArticle.conversionProduct.title}
+                  </h4>
+                  <p className="text-xs text-[#A4B3C6] mt-1">
+                    依據您的生辰八字日主與節氣量化推演，獲取專屬批算建議。
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    const sid = activeArticle.conversionProduct.serviceId;
+                    setActiveArticle(null);
+                    if (onSelectServiceById) {
+                      onSelectServiceById(sid);
+                    }
+                  }}
+                  className="shrink-0 px-4 py-2 bg-[#D97706] hover:bg-[#B45309] text-[#141618] font-serif font-bold text-xs rounded-lg transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
+                >
+                  <span>{activeArticle.conversionProduct.ctaText} ({activeArticle.conversionProduct.price})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* 9~10 Articles Grid (3 Columns) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {filteredArticles.map((article) => (
@@ -156,93 +252,10 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
+        </>
+        )}
 
       </div>
-
-      {/* Article Detail Modal / Reader */}
-      {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-2xl bg-[#1A1D20] border border-[#1E3A5F] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E3A5F]/50 bg-[#141618]">
-              <div className="flex items-center space-x-2 text-xs font-mono text-[#D97706]">
-                <span className="px-2 py-0.5 rounded bg-[#D97706]/10 border border-[#D97706]/30">
-                  {activeArticle.category}
-                </span>
-                <span>{activeArticle.publishedDate} · 文 / {activeArticle.author}</span>
-              </div>
-              <button
-                onClick={() => setActiveArticle(null)}
-                className="p-1.5 rounded-lg text-[#A4B3C6] hover:text-[#F4EFEA] hover:bg-[#2A3B4C]/40 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Content */}
-            <div className="p-6 overflow-y-auto space-y-5 text-[#F4EFEA]">
-              <h2 className="text-xl md:text-2xl font-serif font-bold text-[#F4EFEA] leading-snug">
-                {activeArticle.title}
-              </h2>
-
-              <div className="p-3.5 rounded-xl bg-[#20252B] border-l-4 border-[#D97706] text-xs text-[#A4B3C6] leading-relaxed font-serif">
-                {activeArticle.summary}
-              </div>
-
-              <div className="border-t border-b border-[#1E3A5F]/30 py-4">
-                <ArticleBodyRenderer
-                  blocks={activeArticle.blocks}
-                  contentParagraphs={activeArticle.contentParagraphs}
-                />
-              </div>
-
-              <div className="flex items-center justify-between text-xs font-mono">
-                <a
-                  href={`/articles/${activeArticle.id}`}
-                  className="inline-flex items-center space-x-1 text-[#D97706] hover:underline"
-                >
-                  <span>開啟獨立文章頁面 (/articles/{activeArticle.id})</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              {/* Dedicated In-Article Conversion Banner (文章末端導流) */}
-              <div className="p-5 rounded-xl bg-gradient-to-r from-[#20252B] to-[#1A1D20] border border-[#D97706]/60 shadow-lg mt-6">
-                <div className="flex items-center space-x-2 text-[#D97706] text-xs font-serif font-bold mb-2">
-                  <Sparkles className="w-4 h-4" />
-                  <span>探尋更深層的人生藍圖與專屬解析：</span>
-                </div>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
-                    <h4 className="font-serif font-bold text-[#F4EFEA] text-base">
-                      {activeArticle.conversionProduct.title}
-                    </h4>
-                    <p className="text-xs text-[#A4B3C6] mt-1">
-                      依據您的生辰八字日主與節氣量化推演，獲取專屬批算建議。
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const sid = activeArticle.conversionProduct.serviceId;
-                      setActiveArticle(null);
-                      if (onSelectServiceById) {
-                        onSelectServiceById(sid);
-                      }
-                    }}
-                    className="shrink-0 px-4 py-2 bg-[#D97706] hover:bg-[#B45309] text-[#141618] font-serif font-bold text-xs rounded-lg transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
-                  >
-                    <span>{activeArticle.conversionProduct.ctaText} ({activeArticle.conversionProduct.price})</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      )}
     </section>
   );
 };
