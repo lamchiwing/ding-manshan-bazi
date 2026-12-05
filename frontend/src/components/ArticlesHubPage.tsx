@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ARTICLES_DATA, ArticleItem } from '../data/articles';
+import { ArticleBodyRenderer } from './ArticleBodyRenderer';
 import {
   ArrowLeft,
   BookOpen,
@@ -419,16 +420,23 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
               </div>
             </div>
 
-            <div className="text-xs sm:text-[13px] text-[#CBD5E1] font-serif leading-[1.8] space-y-4 border-t border-b border-[#1E3A5F]/30 py-4">
-              <p className="font-medium text-[#F4EFEA] bg-[#121417] p-4 rounded-xl border border-[#1E3A5F]/40 italic">
+            <div className="border-t border-b border-[#1E3A5F]/30 py-4">
+              <p className="font-medium text-xs sm:text-[13px] text-[#F4EFEA] bg-[#121417] p-4 rounded-xl border border-[#1E3A5F]/40 italic mb-4 font-serif">
                 {readingArticle.summary}
               </p>
-              {readingArticle.contentParagraphs &&
-                readingArticle.contentParagraphs.map((p, idx) => (
-                  <p key={idx} className="text-justify">
-                    {p}
-                  </p>
-                ))}
+              <ArticleBodyRenderer
+                blocks={readingArticle.blocks}
+                contentParagraphs={readingArticle.contentParagraphs}
+              />
+              <div className="pt-4">
+                <a
+                  href={`/articles/${readingArticle.id}`}
+                  className="inline-flex items-center space-x-1.5 text-xs font-mono text-[#D97706] hover:underline"
+                >
+                  <span>開啟獨立文章網址 (/articles/{readingArticle.id})</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
             {/* Related Conversion CTA */}
