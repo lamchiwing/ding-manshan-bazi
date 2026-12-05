@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ARTICLES_DATA, ArticleItem } from '../data/articles';
-import { BookOpen, Clock, ArrowRight, X, Sparkles, ChevronRight } from 'lucide-react';
+import { ARTICLES_DATA, ArticleItem, getArticleCategories } from '../data/articles';
+import { ArticleBodyRenderer } from './ArticleBodyRenderer';
+import { BookOpen, Clock, ArrowRight, X, Sparkles, ChevronRight, ExternalLink } from 'lucide-react';
 
 interface LibrarySectionProps {
   onSelectArticle?: (article: ArticleItem) => void;
@@ -14,8 +15,8 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
   const [selectedCategory, setSelectedCategory] = useState('全部');
   const [activeArticle, setActiveArticle] = useState<ArticleItem | null>(null);
 
-  // 類別標籤：[全部] [八字] [五行] [風水] [流月運程] [流年運程] [面相]
-  const categories = ['全部', '八字', '五行', '風水', '流月運程', '流年運程', '面相'];
+  // 類別標籤：[全部] + 目前有已發佈文章的分類（依固定順序，新增文章分類時自動出現）
+  const categories = ['全部', ...getArticleCategories()];
 
   const filteredArticles = selectedCategory === '全部'
     ? ARTICLES_DATA
@@ -189,12 +190,21 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 {activeArticle.summary}
               </div>
 
-              <div className="space-y-4 text-sm text-[#E2E8F0] leading-relaxed font-serif">
-                {activeArticle.contentParagraphs?.map((p, idx) => (
-                  <p key={idx} className="text-justify leading-loose">
-                    {p}
-                  </p>
-                ))}
+              <div className="border-t border-b border-[#1E3A5F]/30 py-4">
+                <ArticleBodyRenderer
+                  blocks={activeArticle.blocks}
+                  contentParagraphs={activeArticle.contentParagraphs}
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-xs font-mono">
+                <a
+                  href={`/articles/${activeArticle.id}`}
+                  className="inline-flex items-center space-x-1 text-[#D97706] hover:underline"
+                >
+                  <span>開啟獨立文章頁面 (/articles/{activeArticle.id})</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
 
               {/* Dedicated In-Article Conversion Banner (文章末端導流) */}
