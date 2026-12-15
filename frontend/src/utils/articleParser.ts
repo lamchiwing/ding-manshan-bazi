@@ -420,3 +420,56 @@ export function collectArticles(files: Record<string, string>, services: Service
 export function categoriesInUse(articles: ArticleItem[]): ArticleCategory[] {
   return ARTICLE_CATEGORIES.filter((c) => articles.some((a) => a.category === c));
 }
+
+function hashSlug(slug: string): number {
+  let h = 0;
+  for (let i = 0; i < slug.length; i += 1) {
+    h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+/** 為每篇文章選出 3 篇不同的推薦文章（先取 related，再依文章 slug 雜湊輪替挑選同類與跨類文章）。 */
+export function getRecommendedArticles(
+  current: ArticleItem,
+  allArticles: ArticleItem[],
+  count = 3,
+): ArticleItem[] {
+  const others = allArticles.filter((a) => a.id !== current.id);
+  if (others.length <= count) return others;
+
+  const picked: ArticleItem[] = [];
+  const usedIds = new Set<string>();
+  const add = (item?: ArticleItem) => {
+    if (item && item.id !== current.id && !usedIds.has(item.id) && picked.length < count) {
+      usedIds.add(item.id);
+      picked.push(item);
+    }
+  };
+
+  for (const relSlug of current.related || []) {
+    add(others.find((a) => a.id === relSlug));
+  }
+
+  const seed = hashSlug(current.id);
+  const sameCategory = others.filter((a) => a.category === current.category && !usedIds.has(a.id));
+  const diffCategory = others.filter((a) => a.category !== current.category && !usedIds.has(a.id));
+
+  // 先從同分類輪替挑選（最多保留 1 個名額給跨分類文章以增加多元性）
+  const sameLimit = diffCategory.length > 0 ? Math.max(0, count - 1) : count;
+  for (let i = 0; i < sameCategory.length && picked.length < sameLimit; i += 1) {
+    add(sameCategory[(seed + i * 3) % sameCategory.length]);
+  }
+
+  // 再從其他分類輪替補齊
+  for (let i = 0; i < diffCategory.length && picked.length < count; i += 1) {
+    add(diffCategory[(seed + i * 5) % diffCategory.length]);
+  }
+
+  // 若仍不足，從剩餘文章補齊
+  for (let i = 0; i < others.length && picked.length < count; i += 1) {
+    add(others[(seed + i) % others.length]);
+  }
+
+  return picked;
+}

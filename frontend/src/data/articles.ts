@@ -4,12 +4,12 @@
 // 網站執行時遇到格式有問題的文章會略過並在主控台警告（不會讓整個網站壞掉）；
 // 嚴格檢查由 tests/articles/articles.test.mjs 在 GitHub 自動測試中執行。
 import { BOOKING_SERVICES, SIDEBAR_PRICE_LIST } from './services';
-import { collectArticles, categoriesInUse, ARTICLE_CATEGORIES } from '../utils/articleParser';
+import { collectArticles, categoriesInUse, getRecommendedArticles, ARTICLE_CATEGORIES } from '../utils/articleParser';
 import type { ArticleItem, ArticleCategory, ArticleConversionProduct } from '../utils/articleParser';
 
 export type { ArticleItem, ArticleCategory, ArticleConversionProduct };
 export type LibraryArticle = ArticleItem;
-export { ARTICLE_CATEGORIES };
+export { ARTICLE_CATEGORIES, getRecommendedArticles };
 
 const files = import.meta.glob('../content/articles/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 

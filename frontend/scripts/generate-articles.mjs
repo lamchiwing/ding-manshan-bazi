@@ -65,7 +65,7 @@ function renderBlocksHtml(blocks = []) {
     .join('\n');
 }
 
-function renderArticlePage(article, allArticles) {
+function renderArticlePage(article, allArticles, getRecommendedArticles) {
   const canonicalUrl = `${BASE_URL}/articles/${article.id}`;
   const pageTitle = article.seoTitle || `${article.title}｜丁蔓山命理誌`;
   const metaDesc = article.metaDescription || article.summary;
@@ -75,9 +75,7 @@ function renderArticlePage(article, allArticles) {
       : `${BASE_URL}/images/articles/${article.image}`
     : `${BASE_URL}/ai_card_img.jpg`;
 
-  const relatedItems = (article.related || [])
-    .map((slug) => allArticles.find((a) => a.id === slug))
-    .filter(Boolean);
+  const relatedItems = getRecommendedArticles(article, allArticles, 3);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -308,7 +306,7 @@ async function main() {
   for (const article of published) {
     const slugDir = path.join(articlesOutDir, article.id);
     fs.mkdirSync(slugDir, { recursive: true });
-    fs.writeFileSync(path.join(slugDir, 'index.html'), renderArticlePage(article, published), 'utf8');
+    fs.writeFileSync(path.join(slugDir, 'index.html'), renderArticlePage(article, published, parserMod.getRecommendedArticles), 'utf8');
   }
 
   const sitemapXml = buildSitemapXml(published);

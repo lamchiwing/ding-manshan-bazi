@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ARTICLES_DATA, ArticleItem } from '../data/articles';
+import { ARTICLES_DATA, ArticleItem, getRecommendedArticles } from '../data/articles';
 import { ArticleBodyRenderer } from './ArticleBodyRenderer';
 import {
   ArrowLeft,
@@ -46,6 +46,8 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
       return false;
     }
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailSentStatus, setEmailSentStatus] = useState<boolean | null>(null);
   const [subError, setSubError] = useState('');
 
   const handleToggleTopic = (topic: string) => {
@@ -58,13 +60,49 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
     }
   };
 
-  const handleSubscribeSubmit = (e: React.FormEvent) => {
+  const handleSubscribeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subEmail || !subEmail.includes('@')) {
       setSubError('請輸入正確的電子郵件地址');
       return;
     }
     setSubError('');
+    setIsSubmitting(true);
+
+    const matchingArticles = ARTICLES_DATA.filter((a) =>
+      selectedTopics.some((t) => matchesCategory(a.category, t as ArticleCategory)),
+    );
+    const recommendedArticles = (matchingArticles.length > 0 ? matchingArticles : ARTICLES_DATA)
+      .slice(0, 3)
+      .map((a) => ({
+        id: a.id,
+        category: a.category,
+        title: a.title,
+        summary: a.summary,
+      }));
+
+    try {
+      const res = await fetch('/api/v1/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: subName,
+          email: subEmail,
+          topics: selectedTopics,
+          recommendedArticles,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubError(data.message || '訂閱送出失敗，請稍後再試');
+        setIsSubmitting(false);
+        return;
+      }
+      setEmailSentStatus(Boolean(data.emailSent));
+    } catch {
+      setEmailSentStatus(false);
+    }
+
     try {
       localStorage.setItem('newsletter_subscribed_email', subEmail);
       localStorage.setItem('newsletter_subscribed_name', subName);
@@ -72,6 +110,7 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
     } catch {
       // ignore
     }
+    setIsSubmitting(false);
     setIsSubscribed(true);
   };
 
@@ -187,6 +226,38 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
               </button>
             </div>
           )}
+
+          {/* 延伸閱讀 · 推薦其他文章 */}
+          <section className="pt-4 space-y-4">
+            <h2 className="text-lg font-serif font-bold text-[#F4EFEA] border-b border-[#1E3A5F]/40 pb-2">
+              延伸閱讀 · 推薦文章
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {getRecommendedArticles(readingArticle, ARTICLES_DATA, 3).map((rec) => (
+                <div
+                  key={rec.id}
+                  onClick={() => handleOpenArticle(rec)}
+                  className="group bg-[#181A1D] hover:bg-[#1E2227] border border-[#1E3A5F]/50 hover:border-[#D97706]/70 rounded-xl p-4 flex flex-col justify-between transition-all cursor-pointer"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-block px-2 py-0.5 rounded bg-[#1E3A5F]/40 text-[#D97706] text-[10px] font-medium border border-[#D97706]/30">
+                      {rec.category}
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors line-clamp-2">
+                      {rec.title}
+                    </h3>
+                    <p className="text-[11px] text-[#A4B3C6] font-serif line-clamp-2 leading-relaxed">
+                      {rec.summary}
+                    </p>
+                  </div>
+                  <div className="pt-3 mt-3 border-t border-[#1E3A5F]/30 flex items-center justify-between text-[11px] text-[#D97706] font-serif font-bold">
+                    <span>閱讀文章</span>
+                    <span>→</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </article>
       </div>
     );
@@ -326,7 +397,9 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                     感謝您的訂閱！
                   </h3>
                   <p className="text-xs text-[#86EFAC] font-serif leading-relaxed">
-                    已成功登記您的郵箱，最新文章與運程指引將直送您的信箱。
+                    {emailSentStatus
+                      ? '已成功登記您的郵箱，並自動寄出確認電郵（內含為您精選的推薦文章網址）。'
+                      : '已成功登記您的郵箱，最新文章與運程指引將直送您的信箱。'}
                   </p>
                   <button
                     type="button"
@@ -399,9 +472,10 @@ export const ArticlesHubPage: React.FC<ArticlesHubPageProps> = ({
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="w-full py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#121315] font-serif font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#D97706]/20 cursor-pointer"
+                      disabled={isSubmitting}
+                      className="w-full py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] disabled:opacity-60 text-[#121315] font-serif font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#D97706]/20 cursor-pointer"
                     >
-                      免費訂閱
+                      {isSubmitting ? '訂閱處理中...' : '免費訂閱'}
                     </button>
                   </div>
                 </form>

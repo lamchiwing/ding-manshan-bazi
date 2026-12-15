@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ARTICLES_DATA, ArticleItem, getArticleCategories } from '../data/articles';
+import { ARTICLES_DATA, ArticleItem, getArticleCategories, getRecommendedArticles } from '../data/articles';
 import { ArticleBodyRenderer } from './ArticleBodyRenderer';
 import { BookOpen, Clock, ArrowRight, Sparkles, ChevronRight, ExternalLink } from 'lucide-react';
 
@@ -155,6 +155,38 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                   <span>{activeArticle.conversionProduct.ctaText} ({activeArticle.conversionProduct.price})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
+              </div>
+            </div>
+
+            {/* 延伸閱讀 · 推薦其他文章 */}
+            <div className="pt-2 space-y-3">
+              <h4 className="text-sm font-serif font-bold text-[#F4EFEA] border-b border-[#1E3A5F]/40 pb-2">
+                延伸閱讀 · 推薦文章
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {getRecommendedArticles(activeArticle, ARTICLES_DATA, 3).map((rec) => (
+                  <div
+                    key={rec.id}
+                    onClick={() => handleRead(rec)}
+                    className="group bg-[#141618] hover:bg-[#1E2227] border border-[#1E3A5F]/50 hover:border-[#D97706]/70 rounded-xl p-4 flex flex-col justify-between transition-all cursor-pointer"
+                  >
+                    <div className="space-y-1.5">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#1E3A5F]/40 text-[#D97706] text-[10px] font-medium border border-[#D97706]/30">
+                        {rec.category}
+                      </span>
+                      <div className="text-xs sm:text-sm font-serif font-bold text-[#F4EFEA] group-hover:text-[#D97706] transition-colors line-clamp-2">
+                        {rec.title}
+                      </div>
+                      <p className="text-[11px] text-[#A4B3C6] font-serif line-clamp-2">
+                        {rec.summary}
+                      </p>
+                    </div>
+                    <div className="pt-2.5 mt-2.5 border-t border-[#1E3A5F]/30 flex items-center justify-between text-[11px] text-[#D97706] font-bold">
+                      <span>閱讀全文</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
