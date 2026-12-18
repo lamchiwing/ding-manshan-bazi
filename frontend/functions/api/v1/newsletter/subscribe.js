@@ -143,8 +143,9 @@ export async function onRequestPost(context) {
 
     // 1. 寫入 Supabase newsletter_subscribers
     let savedToDb = false;
-    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-      const supabaseUrl = env.SUPABASE_URL.replace(/\/$/, '');
+    const rawSupabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+    if (rawSupabaseUrl && env.SUPABASE_SERVICE_ROLE_KEY) {
+      const supabaseUrl = rawSupabaseUrl.replace(/\/$/, '');
       const now = new Date().toISOString();
       const sbRes = await fetch(`${supabaseUrl}/rest/v1/newsletter_subscribers?on_conflict=email`, {
         method: 'POST',
